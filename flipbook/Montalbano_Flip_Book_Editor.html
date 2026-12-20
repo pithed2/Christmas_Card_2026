@@ -102,6 +102,16 @@ body.editing .hint{display:block}
 .pageflags{display:none;gap:14px;font-size:13px;color:var(--muted);margin-bottom:10px}
 body.editing .pageflags{display:flex}
 .cover .hint,.cover .pageflags,.cover .drop{margin:12px 20px}
+.pool{display:none;margin:12px 0;border:1px solid #e4d5ba;border-radius:10px;background:#fffaf0;padding:10px 12px}
+body.editing .pool{display:block}
+.pool .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#5a4a33;margin-bottom:8px;flex-wrap:wrap}
+.pool .ph button{background:#fff;border:1px solid #d6c5a6;border-radius:999px;font:600 12px Inter;padding:4px 10px;cursor:pointer;color:#463b31}
+.pool .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.pool .pt{position:relative;border:2px solid transparent;border-radius:6px;padding:0;background:#eee;cursor:pointer;aspect-ratio:1;overflow:hidden}
+.pool .pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pool .pt.on{border-color:var(--gold)}
+.pool .pt.on::after{content:"On page";position:absolute;left:0;right:0;bottom:0;background:rgba(43,33,24,.8);color:#f6eeda;font:600 11px Inter;padding:2px 0}
+.pool .pt .m{position:absolute;top:2px;left:2px;background:rgba(255,253,247,.9);font:600 10px Inter;border-radius:4px;padding:0 4px;color:#463b31}
 .card .u{display:none;font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:6px}
 body.editing .card .u{display:block}
 </style></head><body>
@@ -110,6 +120,7 @@ body.editing .card .u{display:block}
  <button id="tEdit" class="on">Editing: on</button>
  <button id="tExport" class="primary">Download finished book</button>
  <button id="tBackup">Save backup</button>
+ <label>Import Facebook photos<input id="tPool" type="file" accept=".json,application/json" hidden></label>
  <label>Load backup<input id="tLoad" type="file" accept=".json,application/json" hidden></label>
  <button id="tReset">Start over</button>
  <span id="status"></span>
@@ -228,7 +239,7 @@ function render(){
  if(p.id==="cover"){
   pageEl.className="cover";
   if(p.photos.length)h+='<div class="cover-grid" id="photos">'+p.photos.map(function(x,i){return photoFig(x,i,false,"cover")}).join("")+'</div>';
-  if(editing)h+='<div class="hint">Cover: pick 4 photos (or 8 for two rows). Click any dashed text to change the wording. Everything saves in this browser as you go.</div>'+dropZone(true);
+  if(editing)h+='<div class="hint">Cover: pick 4 photos (or 8 for two rows). Click any dashed text to change the wording. Everything saves in this browser as you go.</div>'+dropZone(true)+(window.poolHTML?window.poolHTML(p):"");
   h+='<div class="cover-body">'+T("div","kicker","kicker",p.kicker)+T("h1","","title",p.title)
    +T("div","hand","hand",p.hand)+'<div class="rule"></div>'
    +T("p","story","story",p.story).replace('class="story"','class="story" style="margin:18px auto 0;text-align:left"')
@@ -250,7 +261,7 @@ function render(){
    }).join("")+'</div>';
    if(editing)h+='<button class="addbtn" data-act="padd">+ Add a person line</button>';
   }
-  if(editing)h+=dropZone();
+  if(editing)h+=dropZone()+(window.poolHTML?window.poolHTML(p):"");
   if(p.photos.length)h+='<div class="grid" id="photos">'+p.photos.map(function(x,i){return photoFig(x,i,i===0&&p.photos.length>1,"photos")}).join("")+'</div>';
   if(p.cards.length||editing){
    h+=T("h3","","cardsTitle",p.cardsTitle,"Section heading")+'<div class="cards">'+p.cards.map(function(c,i){
@@ -322,6 +333,7 @@ function addFiles(files){
 var pick=document.getElementById("filepick");
 pick.addEventListener("change",function(){addFiles(pick.files);pick.value=""});
 window.wireEditor=function(p){
+ wirePool(p);
  Array.prototype.forEach.call(pageEl.querySelectorAll("[data-k]"),function(el){
   el.addEventListener("input",function(){setPath(p,el.getAttribute("data-k"),el.innerText.replace(/\n$/,""));save()});
   el.addEventListener("click",function(e){e.preventDefault()});
@@ -354,6 +366,29 @@ window.wireEditor=function(p){
  });
 };
 function confirmDel(){return true}
+var POOL=[],poolAll=false,MON={jan:"Jan",feb:"Feb",mar:"Mar",apr:"Apr",may:"May",jun:"Jun",jul:"Jul",aug:"Aug",sep:"Sep",oct:"Oct",nov:"Nov",dec:"Dec"};
+function onPage(p,key){for(var i=0;i<p.photos.length;i++)if(p.photos[i].fb===key)return i;return -1}
+window.poolHTML=function(p){
+ if(!POOL.length)return '<div class="pool"><div class="ph">No Facebook photos loaded yet. Use "Import Facebook photos" at the top and pick flipbook-facebook-photos.json.</div></div>';
+ var all=p.id==="cover"||poolAll,list=POOL.filter(function(x){return all||x.mon===p.id});
+ var h='<div class="pool"><div class="ph"><span>Photos from Facebook'+(all?' (all months)':' for '+esc(p.name))+': click one to put it on this page, click again to take it off. '+list.length+' here.</span>'
+  +(p.id==="cover"?'':'<button data-pool-all>'+(poolAll?'Show only '+esc(p.name):'Show all months')+'</button>')+'</div><div class="pg">';
+ list.forEach(function(x){h+='<button class="pt'+(onPage(p,x.key)>=0?' on':'')+'" data-pk="'+esc(x.key)+'" title="From '+esc(x.post)+'"><img loading="lazy" alt="" src="'+x.src+'">'+(all?'<span class="m">'+(MON[x.mon]||"")+'</span>':'')+'</button>'});
+ return h+'</div></div>';
+};
+function wirePool(p){
+ var b=pageEl.querySelector("[data-pool-all]");if(b)b.addEventListener("click",function(){poolAll=!poolAll;var y=pageEl.scrollTop;render();pageEl.scrollTop=y});
+ Array.prototype.forEach.call(pageEl.querySelectorAll("[data-pk]"),function(t){t.addEventListener("click",function(e){e.preventDefault();
+  var k=t.getAttribute("data-pk"),i=onPage(p,k);
+  if(i>=0)p.photos.splice(i,1);else{var x=POOL.filter(function(z){return z.key===k})[0];if(!x)return;p.photos.push({src:x.src,cap:"",fb:k,post:x.post})}
+  var y=pageEl.scrollTop;render();pageEl.scrollTop=y;save(true)})});
+}
+document.getElementById("tPool").addEventListener("change",function(){var f=this.files[0],inp=this;if(!f)return;statusEl.textContent="Reading photos...";var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(d.kind!=="montalbano-flipbook-photos"||!d.photos)throw 0;
+   POOL=d.photos.filter(function(x){return /^data:image\//.test(x.src)}).map(function(x){return {key:String(x.key),mon:x.mon,post:safeUrl(x.post),src:x.src}});
+   dbPut("pool",POOL).then(function(){statusEl.textContent=POOL.length+" Facebook photos ready"});render()}
+  catch(e){alert("That file is not the Facebook photo pack (flipbook-facebook-photos.json).");statusEl.textContent=""}};
+ r.readAsText(f);inp.value=""});
 document.getElementById("tEdit").addEventListener("click",function(){editing=!editing;this.textContent="Editing: "+(editing?"on":"off (preview)");this.classList.toggle("on",editing);
  var p=pagesList()[cur];render();});
 function download(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
@@ -365,7 +400,7 @@ document.getElementById("tReset").addEventListener("click",function(){
  if(!confirm("Throw away all your changes and photos and go back to the starting draft? Save a backup first if you are unsure."))return;S=draft();cur=0;render();save(true)});
 document.getElementById("tExport").addEventListener("click",function(){
  var out=JSON.parse(JSON.stringify(S));out.pages=out.pages.filter(function(p){return !p.hidden});
- out.pages.forEach(function(p){(p.photos||[]).forEach(function(ph){delete ph.file});
+ out.pages.forEach(function(p){(p.photos||[]).forEach(function(ph){delete ph.file;delete ph.fb;delete ph.post});
   if(p.people)p.people=p.people.filter(function(x){return (x[0]+x[1]).trim()});
   if(p.cards)p.cards=p.cards.filter(function(x){return (x[0]+x[1]).trim()})});
  var data=JSON.stringify(out).replace(/</g,"\\u003c");
@@ -383,7 +418,7 @@ document.getElementById("tExport").addEventListener("click",function(){
 });
 window.addEventListener("dragover",function(e){e.preventDefault()});
 window.addEventListener("drop",function(e){e.preventDefault()});
-idb().then(function(db){DB=db;return dbGet("state")}).then(function(st){
+idb().then(function(db){DB=db;return dbGet("pool")}).then(function(pl){POOL=pl||[];return dbGet("state")}).then(function(st){
  if(st&&(st.draft||1)<DRAFT&&confirm("There is a newer starting draft (family order: Maddee & Sawyer, Miles, Dawson, Delaney, Trisha & Andy). Switch to it? Your photos stay, but your wording changes are replaced. Click Cancel to keep your current version."))
   {var nd=draft();st.pages.forEach(function(p){var q=nd.pages.filter(function(x){return x.id===p.id})[0];if(q)q.photos=p.photos||[]});st=nd;dbPut("state",st)}
  S=st||draft();render();statusEl.textContent=st?"Loaded your saved work":"Starting draft"},
