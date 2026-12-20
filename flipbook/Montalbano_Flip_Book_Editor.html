@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Montalbanos, 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="book-css">
+:root{--bg:#1e2b22;--paper:#fbf5ea;--ink:#2d2620;--muted:#7d6f61;--red:#b23a2e;--gold:#d9a441;--green:#2f5d3a;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 30%,#35503c,var(--bg) 72%);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;color:#f3ead8;gap:12px}
+header .t{font-family:Fraunces,serif;font-size:18px}
+header .n{font-size:12px;opacity:.8;white-space:nowrap}
+main{flex:1;display:flex;justify-content:center;padding:2px 14px 8px;min-height:0}
+#book{width:min(920px,100%);background:var(--paper);border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100dvh - 215px)}
+body.editing #book{max-height:none}
+#page{overflow-y:auto;padding:clamp(20px,4.5vw,44px);scrollbar-width:thin}
+.kicker{font:700 11px Inter;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+h1,h2{font-family:Fraunces,serif;line-height:1.02}
+h2{font-size:clamp(34px,6vw,56px);margin:6px 0 4px}
+.hand{font-family:Caveat,cursive;font-size:clamp(24px,4vw,32px);color:var(--green);line-height:1.15}
+.story{margin:14px 0 6px;font-size:16.5px;line-height:1.65;max-width:68ch;white-space:pre-line}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 22px;margin:16px 0 4px}
+.people>div{font-size:14px;line-height:1.5;color:#463b31}
+.people b{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:20px 0}
+.grid figure{border-radius:8px;overflow:hidden;background:#e9ddc9;position:relative;display:flex;flex-direction:column}
+.grid img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform .35s;cursor:zoom-in}
+.grid figure:hover img{transform:scale(1.04)}
+.grid figure img{flex:1 1 auto}
+.grid figure.wide{grid-column:span 2}.grid figure.wide img{aspect-ratio:8/5}
+.grid figcaption,.cover-grid figcaption{position:absolute;left:0;right:0;bottom:0;font-size:12.5px;line-height:1.35;padding:18px 9px 7px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.62));pointer-events:none}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}.grid figure.wide{grid-column:span 2}}
+h3{font-family:Fraunces,serif;font-size:21px;margin:22px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:block;text-decoration:none;color:var(--ink);background:#fffdf7;border:1px solid #e4d5ba;border-radius:10px;padding:14px 16px;min-height:44px}
+a.card:hover{border-color:var(--gold)}
+.card .d{font:700 11px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+.card .c{margin-top:5px;font-size:14.5px;line-height:1.45}
+.card .go{margin-top:8px;font-size:12.5px;font-weight:600;color:var(--red)}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:16px}
+#page.cover{padding:0;display:flex;flex-direction:column}
+.cover-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.cover-grid figure{position:relative}
+.cover-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in}
+@media(max-width:560px){.cover-grid{grid-template-columns:repeat(2,1fr)}.cover-grid img{aspect-ratio:16/9}.cover-body{padding:16px 20px}.cover-body h1{font-size:38px}.cover-body .story{font-size:14.5px;line-height:1.5}.names{margin-top:10px;font-size:12.5px}}
+.cover-body{padding:clamp(22px,5vw,46px);text-align:center}
+.cover-body h1{font-size:clamp(42px,9vw,76px)}
+.cover-body .hand{margin-top:10px}
+.names{margin-top:18px;font-size:14px;letter-spacing:.06em;color:var(--muted);line-height:1.7;white-space:pre-line}
+.rule{width:72px;height:3px;background:var(--gold);border-radius:2px;margin:18px auto 0}
+.closing{text-align:center;padding-top:6vh}
+.closing p{max-width:56ch;margin:16px auto;line-height:1.7;font-size:16.5px;white-space:pre-line}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 2px;width:min(920px,100%);margin:0 auto}
+.pager button{flex:0 0 auto;min-width:118px;min-height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#f6eeda;font:600 15px Inter;cursor:pointer}
+.pager button:active{background:var(--gold);color:#2b2118}
+.pager button:disabled{opacity:.35}
+.pager .pc{color:#f6eeda;opacity:.85;font-size:13px;text-align:center}
+footer{padding:8px 8px calc(12px + env(safe-area-inset-bottom,0px))}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:920px;margin:0 auto;padding:0 6px}
+.tabs button{min-height:38px;background:rgba(255,255,255,.08);color:#f3ead8;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 13px;font:600 12.5px Inter;cursor:pointer}
+.tabs button.on{background:var(--gold);color:#2b2118;border-color:var(--gold)}
+.tabs button.off{opacity:.45;text-decoration:line-through}
+#lb{position:fixed;inset:0;background:rgba(12,16,12,.93);display:none;place-items:center;z-index:50;padding:20px;cursor:zoom-out}
+#lb.open{display:grid}
+#lb img{max-width:100%;max-height:92dvh;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.grid img{transition:none}}
+</style>
+<style id="editor-css">
+#tools{display:none}
+body.editor #tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 14px 10px}
+#tools button,#tools label{min-height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#f6eeda;font:600 13px Inter;padding:7px 14px;cursor:pointer;display:inline-flex;align-items:center}
+#tools button.primary{background:var(--gold);color:#2b2118;border-color:var(--gold)}
+#tools button.on{background:#f6eeda;color:#2b2118}
+#status{color:#f6eeda;opacity:.75;font-size:12px;align-self:center;min-width:90px}
+[data-k]{outline:1px dashed transparent;border-radius:3px}
+body.editing [data-k]{outline-color:#c9b48f;min-width:2em;display:inline-block;cursor:text}
+body.editing h2[data-k],body.editing h1[data-k],body.editing .story[data-k],body.editing .hand[data-k],body.editing .closing p[data-k],body.editing .names[data-k],body.editing .kicker[data-k]{display:block}
+body.editing [data-k]:focus{outline:2px solid var(--gold);background:#fff8e6}
+body.editing [data-k]:empty::before{content:attr(data-ph);color:#b3a48e;font-style:italic}
+.ed{display:none}
+body.editing .ed{display:flex}
+.ctl{position:absolute;top:6px;right:6px;gap:4px;z-index:2}
+.ctl button,.rowctl button,.addbtn{background:rgba(255,253,247,.95);border:1px solid #d6c5a6;border-radius:6px;font:600 12px Inter;color:#463b31;min-width:28px;min-height:28px;cursor:pointer;padding:0 6px}
+.ctl button:hover,.rowctl button:hover,.addbtn:hover{border-color:var(--red);color:var(--red)}
+.rowctl{gap:4px;margin-top:4px}
+.addbtn{display:none;margin:8px 0;padding:6px 12px}
+body.editing .addbtn{display:inline-block}
+body.editing .grid figure,body.editing .cover-grid figure{cursor:grab}
+body.editing .grid figure.dragging{opacity:.4}
+body.editing .grid img,body.editing .cover-grid img{cursor:grab}
+body.editing .grid figure:hover img{transform:none}
+.cap-in{display:none;width:100%;border:0;border-top:1px solid #e4d5ba;padding:6px 8px;font:13px Inter;background:#fffdf7}
+body.editing .cap-in{display:block}
+body.editing .grid figcaption,body.editing .cover-grid figcaption{display:none}
+.drop{display:none;border:2px dashed #c9b48f;border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:14px;margin:12px 0}
+body.editing .drop{display:block}
+.drop.over{background:#fff3d6;border-color:var(--gold)}
+.hint{display:none;background:#fff3d6;border:1px solid #ecd49c;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;color:#5a4a33;margin-bottom:14px}
+body.editing .hint{display:block}
+.pageflags{display:none;gap:14px;font-size:13px;color:var(--muted);margin-bottom:10px}
+body.editing .pageflags{display:flex}
+.cover .hint,.cover .pageflags,.cover .drop{margin:12px 20px}
+.card .u{display:none;font-size:11.5px;color:var(--muted);word-break:break-all;margin-top:6px}
+body.editing .card .u{display:block}
+</style></head><body>
+<header><div class="t">The Montalbanos · 2026</div><div class="n" id="hcount"></div></header>
+<div id="tools">
+ <button id="tEdit" class="on">Editing: on</button>
+ <button id="tExport" class="primary">Download finished book</button>
+ <button id="tBackup">Save backup</button>
+ <label>Load backup<input id="tLoad" type="file" accept=".json,application/json" hidden></label>
+ <button id="tReset">Start over</button>
+ <span id="status"></span>
+</div>
+<main><div id="book"><div id="page"></div></div></main>
+<div class="pager"><button id="prev">&larr; Back</button><div class="pc" id="pc"></div><button id="next">Next &rarr;</button></div>
+<footer><div class="tabs" id="tabs"></div></footer>
+<div id="lb" role="dialog" aria-label="Photo enlarged"><img alt=""></div>
+<input id="filepick" type="file" accept="image/*" multiple hidden>
+<script id="book-js">
+(function(){
+var EDITOR=typeof window.BOOK_DATA==="undefined";
+var G="https://facebook.com/groups/3678296812472571/permalink/";
+function draft(){
+ var MONTHS=[
+{id:"jan",name:"January",title:"London, and a bucket list",hand:"The year started at the Emirates.",
+ story:"Andy, Miles and Dawson took in an Arsenal match at the Emirates Stadium, a bucket-list day, while Miles and Grace made their own London trip of it. Back home, Andy and Trisha marked roughly 180 pounds lost between them, and Sawyer turned four months old in a sweater Gram knitted him.",
+ people:[["Andy","Emirates Stadium with his boys, Jan 10."],["Trisha","Kaufman Christmas, then a girls-and-Sawyer paint night."],["Miles","London with Grace, Arsenal included."],["Dawson","London and the Emirates alongside Dad and Miles."],["Delaney","Graduation and Stevens Point coming into view."],["Sawyer","Four months old; 12 lb 1 oz and growing."]],
+ photos:[],
+ cards:[["Jan 9 · Miles","London trip with Grace, Arsenal and all","https://facebook.com/100025729175848/posts/pfbid02VEqgav3arpu29fcM4VeRKQZ8oj936NCYFXBnQZrXpjzCMfcaZQF5PSe4W1pATvSRl/"],["Jan 10 · Andy","Emirates Stadium with Miles and Dawson","https://facebook.com/756982159/posts/pfbid02k9TTgfvQbjp8MDKaABjafa7w1v117fjT6uggpyBKKShxKR4U3kNP898NBQAPa1sGl/"],["Jan 16 · Trisha","Girls-and-Sawyer paint night","https://facebook.com/639143129/posts/pfbid01ZeUybe1eNaH4hRkEoUMzbWEqGb8PR8VxGYAsbFwQXFBvt5Y7MPxpLCGodDcdxAl/"],["Jan 23 · Andy","About 180 pounds lost between Andy and Trisha","https://facebook.com/756982159/posts/pfbid02SjNa8CNt7MhJWBjPxtgxa1gSpo2XjYkw34t3tfGxUiQZKXj4fsM44q4pUZ2A8d1kl/"],["Jan 29 · Sawyer","Mama and the great-grandparents, January's most-loved photo",G+"3816368871998697/"]]},
+{id:"feb",name:"February",title:"28 years since hello",hand:"And one very good vintage Pooh outfit.",
+ story:"February 7 marked 28 years since Andy and Trisha first met. Miles stood up in his freshman roommate Camden's wedding with Grace beside him, Delaney toured UW–Stevens Point in a winter storm, Trisha got a tribute tattoo for her mom, and Sawyer started solids, learned to roll, and wore the vintage Pooh outfit Uncle Dawson found him.",
+ people:[["Andy & Trisha","28 years since they first met, Feb 7."],["Trisha","Tribute tattoo for her mom, Feb 27."],["Miles","In Camden's wedding party, Grace at his side."],["Dawson","Found Sawyer a vintage Pooh outfit."],["Delaney","UW–Stevens Point tour, winter storm and all."],["Sawyer","Five months: solids, rolling, carrots."]],
+ photos:[],
+ cards:[["Feb 7 · Andy","28 years since Andy and Trisha first met","https://facebook.com/756982159/posts/pfbid024c9tArF1mWYsUZsooaenNMEqHv9KxQhzwCbhKUqSUgm5RWY5P5VgjkkFfF6oHm2il/"],["Feb 20 · Trisha","Delaney tours UW–Stevens Point in a winter storm","https://facebook.com/639143129/posts/pfbid0Sx3PzvpuENqW4z3sBk4c1UHbbF5XuSUA1LHn3xYaVV4FNFUgAwR35QG7xXjK6wU3l/"],["Feb 21 · Trisha","Miles in roommate Camden's wedding","https://facebook.com/639143129/posts/pfbid037b2qgT65wncoRwfDqPGwvtyivTjuHtdGPQQCudAeatbRE7edHzrGWLXZAjdwSBryl/"],["Feb 27 · Trisha","A tribute tattoo for her mom","https://facebook.com/639143129/posts/pfbid02B8TWCteKeABa6SUSPqjgQ4hVji3Qqr7t97YdUu3p8EJMbiHKoXKwLqEzjNaD2Ps3l/"],["Feb 9 · Sawyer","The vintage Pooh outfit from Uncle Dawson",G+"3826546130980971/"],["Feb 23 · Sawyer","Gpa Bear and little Bear",G+"3839532499682334/"]]},
+{id:"mar",name:"March",title:"Six months of Sawyer",hand:"A little Gooner, and Bosnia to the World Cup.",
+ story:"Sawyer hit six months, a whole collection of facial expressions, a St. Patrick's Day lucky charm, and his six-month checkup with Mama. The month closed with a family-friend moment: Esmir's penalty sending Bosnia to the World Cup, and Andy reflecting on life as a grandpa.",
+ people:[["Andy","Grandson reflections, and Esmir's World Cup penalty."],["Trisha","Thursday dinner with Dad and family."],["Maddee","Six-month appointment with Sawyer."],["Sawyer","Six months old; Arsenal Gooner by Mar 22."]],
+ photos:[],
+ cards:[["Mar 19 · Trisha","Thursday dinner with Dad and family","https://facebook.com/639143129/posts/pfbid029CJJ4kXnCj8xKazBE3YBvDAcsjtKUgF7hVjYuiGuvv9oYu71aDtbvmi5QTyS635Xl/"],["Mar 31 · Andy","On being a grandpa","https://facebook.com/756982159/posts/pfbid024rZzhbsGK6jRkxDLQkfj7XY3LAZH7KKee9tJXLZ7vxdKx3XTMabxPPstPBsB6XQxl/"],["Mar 31 · Andy","Esmir's penalty sends Bosnia to the World Cup","https://facebook.com/reel/1496186165349276/"],["Mar 14 · Sawyer","Six months old",G+"3856045778031006/"],["Mar 22 · Sawyer","A little Arsenal Gooner",G+"3863213860647531/"]]},
+{id:"apr",name:"April",title:"A degree, thirty years on",hand:"Easter, first Cubs tickets, and a finish line.",
+ story:"Andy completed his bachelor's degree in April, closing a roughly 30-year gap, and turned 50 along the way, with birthday posts from Maddee and Delaney. Trisha went back to working with young children on hours that fit grandma life. Sawyer celebrated Easter, nearly crawled for Uncle Miles and Aunt Grace, and Maddee gifted his first Cubs game tickets.",
+ people:[["Andy","Bachelor's degree completed Apr 24; turned 50."],["Trisha","Back to working with young children."],["Maddee","Gifted Sawyer's first Cubs tickets."],["Miles","Visited with Grace; Sawyer nearly crawling."],["Delaney","Birthday post for Dad."],["Sawyer","Seven months, Easter, first basketball game."]],
+ photos:[],
+ cards:[["Apr 10 · Andy","Maddee gifts Sawyer's first Cubs game tickets","https://facebook.com/756982159/posts/pfbid02vvggEwn9Wvugssf56BNEhVxZbKbRjhNYP3aRD3M72ibe8N3FoqXTcZPXH1xS4C2vl/"],["Apr 24 · Andy","Bachelor's degree completed","https://facebook.com/756982159/posts/pfbid0WKXZnUAPB6NnZhFYsJp1JEwTqwK2pqrxs9TSwJTeXaPKFmdfzM5Q7HhLFhU4gdxfl/"],["Apr 3 · Sawyer","Uncle Miles and Aunt Grace visit, nearly crawling",G+"3874483872853863/"],["Apr 5 · Sawyer","Easter",G+"3876069106028673/"],["Apr 27 · Sawyer","On the move",G+"3895368117432105/"]]},
+{id:"may",name:"May",title:"Delaney graduates, then Costa Rica",hand:"Pura vida, right after the cap and gown.",
+ story:"The biggest month of the year. Sawyer's first game at Wrigley, Maddee's first Mother's Day, Delaney's final week of high school, Senior Awards, last day, graduation on May 20, and then the family flew to Costa Rica, Trisha documenting it day by day: beach, boat, pura vida.",
+ people:[["Delaney","Graduated high school May 20, then Costa Rica."],["Maddee","First Mother's Day; Costa Rica with Sawyer."],["Sawyer","First Wrigley game; eight months; Costa Rica baby."],["Trisha","Costa Rica, documented day by day."],["Andy","Grandpa-and-Sawyer nights between celebrations."]],
+ photos:[],
+ cards:[["May 4 · Andy","Sawyer's first game at Wrigley","https://facebook.com/756982159/posts/pfbid0tqu8L1waAqzjHthTsYR9Ti7yFByRvvAvEpHyLeuEHRMtUayXPFakV3puGBRqxjUWl/"],["May 12 · Andy","Sawyer at eight months, crawling to pulling up","https://facebook.com/756982159/posts/pfbid02v7He6zDxbsvnCAwLs7J8Eku6Rqw1BWyQqGuLH3dMUi52sieSAZwmdKay6gwDiXCKl/"],["May 10 · Sawyer","Maddee's first Mother's Day",G+"3907062209596029/"],["May 22 · Sawyer","Costa Rica",G+"3917794121856171/"],["May 26 · Sawyer","Costa Rica by boat",G+"3921963061439277/"]]},
+{id:"jun",name:"June",title:"Miles turns 21",hand:"Garth in the rain, and Great Gramps turns 85.",
+ story:"Miles turned 21 on June 7. Andy and Trisha saw Garth Brooks at Summerfest in the rain, the family surprised Trisha's dad for his 85th, and Sawyer got two teeth, turned nine months, rode his first river float, and went to the county fair. Maddee said a hard goodbye to her cat at month's end.",
+ people:[["Miles","21st birthday, Jun 7."],["Andy & Trisha","Garth Brooks Summerfest date night."],["Trisha","Her dad's 85th birthday surprise."],["Maddee","Said goodbye to her cat, Jun 27."],["Dawson","Pre-gaming with Miles, Dad and friends."],["Sawyer","Two teeth, nine months, first float."]],
+ photos:[],
+ cards:[["Jun 6 · Andy","Pre-gaming with Miles, Dawson and friends","https://facebook.com/756982159/posts/pfbid0FYmu7muXxQsZA44rRaqKPowdWMwkGST4uwfvVCCU9Tin4pGEA9c18rLTZfJe5dLUl/"],["Jun 12 · Andy","Esmir's World Cup debut","https://facebook.com/756982159/posts/pfbid02ewi6zhb7Wqm99jyaBViYrUiLJAiKfW7WsRZ3qqYMm5DaRjubYB5W1dsSx2MKZ1JMl/"],["Jun 13 · Sawyer","Delaney's graduation party",G+"3939238209711762/"],["Jun 25 · Sawyer","Outagamie County Fair",G+"3950341368601446/"],["Jun 27 · Sawyer","First river float",G+"3952146271754289/"]]},
+{id:"jul",name:"July",title:"First concert, ten months",hand:"A little Hazelnut at Summerfest.",
+ story:"Sawyer's first concert was Sister Hazel at Summerfest on July 2, a family tradition handed down. He turned ten months, spent days at the beach and Paperfest, and heard his first Mile of Music songs as the month closed. Andy wrote his annual update to his late dad: London, Costa Rica, the degree, and Sawyer.",
+ people:[["Sawyer","First Sister Hazel concert; ten months old."],["Andy","Annual letter to his dad, Jul 14."],["Trisha","Fourth of July and Mile of Music with the Monty Crew."],["Maddee","Summerfest, beach days, Paperfest with Sawyer."]],
+ photos:[],
+ cards:[["Jul 2 · Sawyer","First Sister Hazel concert at Summerfest",G+"3956883604613889/"],["Jul 12 · Sawyer","Ten months old",G+"3966208400348076/"],["Jul 15 · Sawyer","Snuggling Gram",G+"3968901856745397/"],["Jul 29 · Sawyer","First Mile of Music songs",G+"3981706382131611/"]]},
+{id:"aug",name:"August",title:"Everybody moves",hand:"A graduation stage, 26 years, and two move-ins.",
+ story:"Andy walked the graduation stage on August 22, three days after he and Trisha celebrated 26 years married. A family photo on August 16 caught everyone before the scatter: Delaney moved into UW–Stevens Point on the 29th with Maddee helping, Dawson moved in on the 30th, and for the first time since 2008, no Montalbano kids were in the Hortonville district.",
+ people:[["Andy","Walked the stage Aug 22."],["Andy & Trisha","26th anniversary, Aug 19."],["Delaney","Moved into UW–Stevens Point Aug 29."],["Dawson","Moved in Aug 30, year two."],["Maddee","Helped Delaney move; caught a fish with Sawyer."],["Sawyer","Pacifier-free; Class of 2044."]],
+ photos:[],
+ cards:[["Aug 16 · Trisha","Family photo before the scatter","https://facebook.com/639143129/posts/pfbid0V1WzneWLsRogw6DEAdAHCMWdCCjfmPwf2SbCzPRFTzrvGvJYBTNcXbqxK31ou6fcl/"],["Aug 19 · Andy","26 years married to Trisha","https://facebook.com/756982159/posts/pfbid02N8MVAg3vFDPnuemhoBxzCjhPuwe8NgKwWWooS9i83H1wXaeqevtXykJshjm6wzxwl/"],["Aug 22 · Sawyer","Congrats, Grandpa, graduation day",G+"4004279569874292/"],["Aug 29 · Sawyer","Auntie Delaney's move-in",G+"4010758519226397/"],["Aug 30 · Sawyer","Uncle Dawson's move-in",G+"4012133155755600/"]]},
+{id:"sep",name:"September",title:"One happy camper",hand:"Sawyer turns one; three kids in college.",
+ story:"September 2 was the first day with three Montalbano kids in college at once. Ten days later Sawyer turned one, one happy camper, with Andy, Trisha and Maddee all posting the day. Delaney turned 19, Andy launched his Hortonville soccer history site, and Sawyer stayed awake for Grandpa's whole soccer game.",
+ people:[["Sawyer","First birthday, Sep 12."],["Maddee","A first full year of motherhood, celebrated."],["Delaney","19th birthday; first college semester."],["Miles & Dawson","College years underway, three at once."],["Andy","Launched the Hortonville soccer history site."]],
+ photos:[],
+ cards:[["Sep 2 · Andy","Three kids in college, first day","https://facebook.com/756982159/posts/pfbid0BYp63JrE6ke39xj3myLHxL7JRk8dhXGyHnAUe13HuwP1mZVvdJaFiHLqQzsfmGBRl/"],["Sep 12 · Sawyer","First birthday, one happy camper",G+"4024144374554478/"],["Sep 3 · Sawyer","Awake for Grandpa's whole soccer game",G+"4015808528721396/"],["Sep 26 · Sawyer","Auntie Delaney's birthday party",G+"4037993876502861/"]]},
+{id:"oct",name:"October",title:"Champions, and first steps",hand:"Back-to-back FVA titles; Sawyer walking.",
+ story:"Andy's Hortonville JV Red went back-to-back as FVA champions on October 2. Sawyer started walking, repeatedly, by mid-month, went trick-or-treating, and celebrated Halloween on Main. Dawson's birthday landed on Halloween itself. Miles took on a 2,000 push-up challenge for veterans.",
+ people:[["Andy","Back-to-back FVA champions, Oct 2."],["Sawyer","Walking; first trick-or-treating."],["Dawson","Birthday on Halloween."],["Miles","2,000 push-up challenge for veterans."],["Trisha","Mulberry Farm fall outing; painting date with Andy."],["Delaney","Fall photo from Stevens Point."]],
+ photos:[],
+ cards:[["Oct 2 · Andy","Back-to-back FVA champions","https://facebook.com/756982159/posts/pfbid02YsqMbhqGJpAd5XxY1u8DJxhqHRorsS4T5b7KAhWPd6MpbzyGFnx5BM2ZnNerTVXNl/"],["Oct 20 · Delaney","Fall at UW–Stevens Point","https://facebook.com/100041860083401/posts/pfbid0A5C4VBVpR92TbkHYQJJPcaCBZX1TUZfDomAFkmTfG2VMhU3j1Hw1vrFtfHDRbu8al/"],["Oct 14 · Sawyer","Walking, again and again",G+"4056714377964144/"],["Oct 30 · Sawyer","Halloween on Main",G+"4073996416235940/"],["Oct 31 · Sawyer","Halloween and Uncle Dawson's birthday",G+"4075146376120944/"]]},
+{id:"nov",name:"November",title:"Banquet, leaves, and Thanksgiving",hand:"The quiet month, full of small things.",
+ story:"November belonged to the everyday: the Hortonville soccer banquet closing Andy's season, Sawyer in the fallen leaves, learning a fork, helping decorate for Christmas, Thanksgiving with the family, and his very first candy cane.",
+ people:[["Andy","Soccer banquet wraps the championship season."],["Sawyer","Fallen leaves, a fork, a first candy cane."],["Trisha","Decorating for Christmas with Sawyer."],["Maddee","Thanksgiving with her little turkey."]],
+ photos:[],
+ cards:[["Nov 9 · Sawyer","Fallen leaves",G+"4085467658422149/"],["Nov 15 · Sawyer","Hortonville Soccer Banquet",G+"4093319104303671/"],["Nov 21 · Sawyer","Decorating for Christmas",G+"4101002273535354/"],["Nov 26 · Sawyer","Thanksgiving turkey",G+"4107059626262952/"],["Nov 27 · Sawyer","First candy cane",G+"4108384529463795/"]]},
+{id:"dec",name:"December",title:"Miles graduates",hand:"Birthdays, Christmas on the Avenue, and a cap in Eau Claire.",
+ story:"December stacked the celebrations: Maddee's birthday on the 2nd, a Sister Hazel date night, Christmas on the Avenue on the 4th, Trisha's birthday on the 5th, and on December 19, Miles graduated from UW–Eau Claire, closing a club soccer career as Defensive Player of the Year and team MVP. Sawyer visited his first children's museum and posed with Uncle Dawson, his mini-me. December's photos live in the linked posts below.",
+ people:[["Miles","Graduated UW–Eau Claire, Dec 19."],["Maddee","Birthday Dec 2, travel, music, Sawyer adventures."],["Trisha","Birthday Dec 5; Christmas on the Avenue."],["Dawson","Home for Christmas; Sawyer's mini-me photo."],["Sawyer","First children's museum; Christmas lights in mismatched PJs."]],
+ photos:[],
+ cards:[["Dec 2 · Andy","Maddee's birthday, her year in one post","https://facebook.com/756982159/posts/pfbid031ELdLF6wmYJ3mucm9aFzys4yu1f2Uf4rLZLtMjotvrsztMVNbPpfz7LXVVFpsNkDl/"],["Dec 4 · Trisha","Christmas on the Avenue","https://facebook.com/639143129/posts/pfbid02aYV5wq8i5PXD7SmtR49wGj71XgS1XTQmStwqcMzAW3F3i6p5KFBVzDpE9VWw6PLTl/"],["Dec 11 · Sawyer","First children's museum trip",G+"4125254544443460/"],["Dec 16 · Sawyer","Dawson and his mini-me",G+"4131200483848866/"],["Dec 19 · Sawyer","Congrats, Uncle Miles, UW–Eau Claire graduation",G+"4134618096840438/"]]}
+];
+ var cover={id:"cover",name:"Cover",kicker:"A year of graduations & firsts",title:"The Montalbanos",hand:"2026, month by month",
+  story:"Andy finished a degree thirty years in the making. Delaney finished high school and started college. Miles finished college. And Sawyer finished his first year of life, with London, Costa Rica, a lot of live music, and a soccer championship in between.",
+  names:"ANDY · TRISHA · MADDEE\nMILES · DAWSON · DELANEY · SAWYER",photos:[]};
+ var closing={id:"closing",name:"Closing",kicker:"December 2026",title:"Merry Christmas",hand:"from the Montalbanos",
+  text:"Three graduations, two move-ins, one first birthday, 26 years of marriage, and about 180 pounds left behind. Whatever 2027 brings, this crew is ready for it.",
+  note:"Dated cards link to the original Facebook posts, including Sawyer's Space."};
+ MONTHS.forEach(function(m){m.hidden=false;m.cardsTitle=m.name+" moments"});
+ return {v:1,pages:[cover].concat(MONTHS).concat([closing])};
+}
+var S=EDITOR?null:window.BOOK_DATA, editing=EDITOR, cur=0;
+var pageEl=document.getElementById("page"),tabsEl=document.getElementById("tabs");
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function safeUrl(u){u=String(u||"").trim();return /^https:\/\//i.test(u)?u:""}
+function visible(){return S.pages.filter(function(p){return !p.hidden})}
+function pagesList(){return editing?S.pages:visible()}
+function photoSrc(ph){return ph.src}
+// editable text: in edit mode, a contenteditable element bound to a key on the current page
+function T(tag,cls,key,val,ph){
+ if(editing)return '<'+tag+' class="'+cls+'" data-k="'+key+'" data-ph="'+esc(ph||"Type here")+'" contenteditable="plaintext-only" spellcheck="true">'+esc(val)+'</'+tag+'>';
+ return '<'+tag+' class="'+cls+'">'+esc(val)+'</'+tag+'>';
+}
+function photoFig(ph,i,wide,pathKey){
+ var h='<figure class="'+(wide?'wide':'')+'" data-i="'+i+'" draggable="'+(editing?'true':'false')+'">'
+  +'<img loading="lazy" src="'+photoSrc(ph)+'" alt="'+esc(ph.cap||"Family photo from 2026")+'">';
+ if(editing){
+  h+='<div class="ctl ed"><button data-act="left" data-i="'+i+'" title="Move earlier">&larr;</button><button data-act="right" data-i="'+i+'" title="Move later">&rarr;</button>'
+   +(pathKey==="photos"?'<button data-act="lead" data-i="'+i+'" title="Make this the big lead photo">Lead</button>':'')
+   +'<button data-act="del" data-i="'+i+'" title="Remove photo">&times;</button></div>'
+   +'<input class="cap-in" data-cap="'+i+'" placeholder="Caption (optional)" value="'+esc(ph.cap||"")+'">';
+ }
+ if(ph.cap&&!editing)h+='<figcaption>'+esc(ph.cap)+'</figcaption>';
+ return h+'</figure>';
+}
+function dropZone(cover){return '<div class="drop" id="drop">Drag photos here, or <button class="addbtn" data-act="pick" style="display:inline-block;margin:0 4px">choose photos</button>. Drag a photo onto another to reorder.'+(cover?'':' The first photo shows big.')+'</div>'}
+function render(){
+ var list=pagesList(); if(cur>=list.length)cur=list.length-1; if(cur<0)cur=0;
+ var p=list[cur],h="";
+ document.body.classList.toggle("editing",editing);
+ if(p.id==="cover"){
+  pageEl.className="cover";
+  if(p.photos.length)h+='<div class="cover-grid" id="photos">'+p.photos.map(function(x,i){return photoFig(x,i,false,"cover")}).join("")+'</div>';
+  if(editing)h+='<div class="hint">Cover: pick 4 photos (or 8 for two rows). Click any dashed text to change the wording. Everything saves in this browser as you go.</div>'+dropZone(true);
+  h+='<div class="cover-body">'+T("div","kicker","kicker",p.kicker)+T("h1","","title",p.title)
+   +T("div","hand","hand",p.hand)+'<div class="rule"></div>'
+   +T("p","story","story",p.story).replace('class="story"','class="story" style="margin:18px auto 0;text-align:left"')
+   +T("div","names","names",p.names)+'</div>';
+ }else if(p.id==="closing"){
+  pageEl.className="";
+  h='<div class="closing">'+T("div","kicker","kicker",p.kicker)+T("h2","","title",p.title)+T("div","hand","hand",p.hand)
+   +T("p","","text",p.text)+T("p","note","note",p.note,"Small print (optional)")+'</div>';
+ }else{
+  pageEl.className="";
+  if(editing)h+='<div class="pageflags"><label><input type="checkbox" data-flag="hidden"'+(p.hidden?' checked':'')+'> Leave this month out of the finished book</label></div>';
+  h+='<div class="kicker">'+esc(p.name)+' 2026</div>'+T("h2","","title",p.title,"Headline")+T("div","hand","hand",p.hand,"Handwritten line")
+   +T("p","story","story",p.story,"The story of the month");
+  if(p.people.length||editing){
+   h+='<div class="people">'+p.people.map(function(x,i){
+    if(!editing)return '<div><b>'+esc(x[0])+'</b>: '+esc(x[1])+'</div>';
+    return '<div>'+T("b","","people."+i+".0",x[0],"Name")+': '+T("span","","people."+i+".1",x[1],"What they did")
+     +'<div class="rowctl ed"><button data-act="pup" data-i="'+i+'">&uarr;</button><button data-act="pdown" data-i="'+i+'">&darr;</button><button data-act="pdel" data-i="'+i+'">&times;</button></div></div>';
+   }).join("")+'</div>';
+   if(editing)h+='<button class="addbtn" data-act="padd">+ Add a person line</button>';
+  }
+  if(editing)h+=dropZone();
+  if(p.photos.length)h+='<div class="grid" id="photos">'+p.photos.map(function(x,i){return photoFig(x,i,i===0&&p.photos.length>1,"photos")}).join("")+'</div>';
+  if(p.cards.length||editing){
+   h+=T("h3","","cardsTitle",p.cardsTitle,"Section heading")+'<div class="cards">'+p.cards.map(function(c,i){
+    if(!editing){var u=safeUrl(c[2]);
+     return u?'<a class="card" href="'+esc(u)+'" target="_blank" rel="noopener"><div class="d">'+esc(c[0])+'</div><div class="c">'+esc(c[1])+'</div><div class="go">See the post on Facebook &rarr;</div></a>'
+      :'<div class="card"><div class="d">'+esc(c[0])+'</div><div class="c">'+esc(c[1])+'</div></div>';}
+    return '<div class="card">'+T("div","d","cards."+i+".0",c[0],"Date · who")+T("div","c","cards."+i+".1",c[1],"What happened")
+     +T("div","u","cards."+i+".2",c[2],"Facebook link (optional)")
+     +'<div class="rowctl ed"><button data-act="cup" data-i="'+i+'">&uarr;</button><button data-act="cdown" data-i="'+i+'">&darr;</button><button data-act="cdel" data-i="'+i+'">&times;</button></div></div>';
+   }).join("")+'</div>';
+   if(editing)h+='<button class="addbtn" data-act="cadd">+ Add a moment card</button>';
+  }
+ }
+ pageEl.innerHTML=h;pageEl.scrollTop=0;
+ document.getElementById("pc").textContent=p.name+" · "+(cur+1)+" of "+list.length;
+ document.getElementById("hcount").textContent=(cur+1)+" / "+list.length;
+ document.getElementById("prev").disabled=cur===0;
+ document.getElementById("next").disabled=cur===list.length-1;
+ buildTabs();
+ Array.prototype.forEach.call(pageEl.querySelectorAll(".grid img,.cover-grid img"),function(img){
+  img.addEventListener("click",function(){if(editing)return;var lb=document.getElementById("lb");lb.querySelector("img").src=img.src;lb.className="open"})});
+ if(editing&&window.wireEditor)window.wireEditor(p);
+}
+function buildTabs(){
+ var list=pagesList();tabsEl.innerHTML="";
+ list.forEach(function(p,i){var b=document.createElement("button");b.textContent=p.id==="cover"?"Cover":p.id==="closing"?"\u2605":p.name.slice(0,3);
+  b.setAttribute("aria-label",p.name);b.className=(i===cur?"on":"")+(p.hidden?" off":"");
+  b.addEventListener("click",function(){cur=i;render()});tabsEl.appendChild(b)});
+ var on=tabsEl.querySelector(".on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
+}
+function go(d){var n=cur+d;if(n>=0&&n<pagesList().length){cur=n;render()}}
+document.getElementById("prev").addEventListener("click",function(){go(-1)});
+document.getElementById("next").addEventListener("click",function(){go(1)});
+document.addEventListener("keydown",function(e){var t=e.target;if(t.isContentEditable||/INPUT|TEXTAREA/.test(t.tagName))return;
+ if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+var tx=null,bk=document.getElementById("book");
+bk.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+bk.addEventListener("touchend",function(e){if(tx===null||editing)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-60)go(1);else if(dx>60)go(-1)},{passive:true});
+document.getElementById("lb").addEventListener("click",function(){this.className=""});
+
+if(!EDITOR){render();return;}
+
+/* ---------------- editor only ---------------- */
+document.body.classList.add("editor");
+var DB=null,saveT=null,statusEl=document.getElementById("status");
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open("montalbano-flipbook-2026",1);
+ r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+function dbGet(k){return new Promise(function(res,rej){var q=DB.transaction("kv").objectStore("kv").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})}
+function dbPut(k,v){return new Promise(function(res,rej){var tr=DB.transaction("kv","readwrite");tr.objectStore("kv").put(v,k);tr.oncomplete=res;tr.onerror=function(){rej(tr.error)}})}
+function save(now){statusEl.textContent="Saving...";clearTimeout(saveT);
+ saveT=setTimeout(function(){dbPut("state",S).then(function(){statusEl.textContent="Saved"},function(e){statusEl.textContent="Save failed: "+e})},now?0:400)}
+function page(){return pagesList()[cur]}
+function setPath(o,path,v){var k=path.split(".");for(var i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
+function move(arr,i,j){if(j<0||j>=arr.length)return;var x=arr.splice(i,1)[0];arr.splice(j,0,x)}
+function shrink(file){return new Promise(function(res,rej){
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){var M=1600,w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,M/Math.max(w,h));
+  var c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.84))};
+ img.onerror=function(){URL.revokeObjectURL(url);rej(new Error(file.name+" is not an image this browser can read (HEIC photos: export as JPEG first)"))};
+ img.src=url})}
+function addFiles(files){
+ var p=page(),list=Array.prototype.filter.call(files,function(f){return /^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)});
+ if(!list.length)return;statusEl.textContent="Adding "+list.length+" photo(s)...";
+ var errs=[];
+ list.reduce(function(pr,f){return pr.then(function(){return shrink(f).then(function(src){p.photos.push({src:src,cap:"",file:f.name})},function(e){errs.push(e.message)})})},Promise.resolve())
+  .then(function(){render();save(true);if(errs.length)alert(errs.join("\n"))});
+}
+var pick=document.getElementById("filepick");
+pick.addEventListener("change",function(){addFiles(pick.files);pick.value=""});
+window.wireEditor=function(p){
+ Array.prototype.forEach.call(pageEl.querySelectorAll("[data-k]"),function(el){
+  el.addEventListener("input",function(){setPath(p,el.getAttribute("data-k"),el.innerText.replace(/\n$/,""));save()});
+  el.addEventListener("click",function(e){e.preventDefault()});
+ });
+ Array.prototype.forEach.call(pageEl.querySelectorAll("[data-cap]"),function(el){
+  el.addEventListener("input",function(){p.photos[+el.getAttribute("data-cap")].cap=el.value;save()})});
+ Array.prototype.forEach.call(pageEl.querySelectorAll("[data-flag]"),function(el){
+  el.addEventListener("change",function(){p[el.getAttribute("data-flag")]=el.checked;save(true);buildTabs()})});
+ Array.prototype.forEach.call(pageEl.querySelectorAll("button[data-act]"),function(b){
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var i=+b.getAttribute("data-i"),a=b.getAttribute("data-act");
+   if(a==="pick"){pick.click();return}
+   if(a==="left")move(p.photos,i,i-1);if(a==="right")move(p.photos,i,i+1);
+   if(a==="lead")move(p.photos,i,0);
+   if(a==="del"&&confirmDel())p.photos.splice(i,1);
+   if(a==="pup")move(p.people,i,i-1);if(a==="pdown")move(p.people,i,i+1);if(a==="pdel")p.people.splice(i,1);if(a==="padd")p.people.push(["",""]);
+   if(a==="cup")move(p.cards,i,i-1);if(a==="cdown")move(p.cards,i,i+1);if(a==="cdel")p.cards.splice(i,1);if(a==="cadd")p.cards.push(["","",""]);
+   var y=pageEl.scrollTop;render();pageEl.scrollTop=y;save(true)})});
+ var dz=document.getElementById("drop");
+ if(dz){["dragenter","dragover"].forEach(function(t){dz.addEventListener(t,function(e){if(e.dataTransfer.types.indexOf("Files")<0)return;e.preventDefault();dz.classList.add("over")})});
+  dz.addEventListener("dragleave",function(){dz.classList.remove("over")});
+  dz.addEventListener("drop",function(e){e.preventDefault();dz.classList.remove("over");addFiles(e.dataTransfer.files)})}
+ var from=null;
+ Array.prototype.forEach.call(pageEl.querySelectorAll("#photos figure"),function(f){
+  f.addEventListener("dragstart",function(e){from=+f.getAttribute("data-i");f.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","p")});
+  f.addEventListener("dragend",function(){f.classList.remove("dragging")});
+  f.addEventListener("dragover",function(e){e.preventDefault()});
+  f.addEventListener("drop",function(e){e.preventDefault();
+   if(from===null){addFiles(e.dataTransfer.files);return}
+   var to=+f.getAttribute("data-i");move(p.photos,from,to);from=null;var y=pageEl.scrollTop;render();pageEl.scrollTop=y;save(true)});
+ });
+};
+function confirmDel(){return true}
+document.getElementById("tEdit").addEventListener("click",function(){editing=!editing;this.textContent="Editing: "+(editing?"on":"off (preview)");this.classList.toggle("on",editing);
+ var p=pagesList()[cur];render();});
+function download(name,blob){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
+document.getElementById("tBackup").addEventListener("click",function(){download("flipbook-backup.json",new Blob([JSON.stringify(S)],{type:"application/json"}))});
+document.getElementById("tLoad").addEventListener("change",function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(!d.pages)throw 0;S=d;cur=0;render();save(true)}catch(e){alert("That file is not a flip book backup.")}};r.readAsText(f);this.value=""});
+document.getElementById("tReset").addEventListener("click",function(){
+ if(!confirm("Throw away all your changes and photos and go back to the starting draft? Save a backup first if you are unsure."))return;S=draft();cur=0;render();save(true)});
+document.getElementById("tExport").addEventListener("click",function(){
+ var out=JSON.parse(JSON.stringify(S));out.pages=out.pages.filter(function(p){return !p.hidden});
+ out.pages.forEach(function(p){(p.photos||[]).forEach(function(ph){delete ph.file});
+  if(p.people)p.people=p.people.filter(function(x){return (x[0]+x[1]).trim()});
+  if(p.cards)p.cards=p.cards.filter(function(x){return (x[0]+x[1]).trim()})});
+ var data=JSON.stringify(out).replace(/</g,"\\u003c");
+ var head=document.head.cloneNode(true);var ec=head.querySelector("#editor-css");if(ec)ec.remove();
+ var html='<!DOCTYPE html>\n<html lang="en">'+head.outerHTML+'<body>'
+  +'<header><div class="t">The Montalbanos · 2026</div><div class="n" id="hcount"></div></header>'
+  +'<main><div id="book"><div id="page"></div></div></main>'
+  +'<div class="pager"><button id="prev">&larr; Back</button><div class="pc" id="pc"></div><button id="next">Next &rarr;</button></div>'
+  +'<footer><div class="tabs" id="tabs"></div></footer>'
+  +'<div id="lb" role="dialog" aria-label="Photo enlarged"><img alt=""></div>'
+  +'<script>window.BOOK_DATA='+data+';<\/script>'
+  +'<script>'+document.getElementById("book-js").textContent+'<\/script></body></html>';
+ download("Montalbano_Family_2026_Flip_Book.html",new Blob([html],{type:"text/html"}));
+ statusEl.textContent="Downloaded";
+});
+window.addEventListener("dragover",function(e){e.preventDefault()});
+window.addEventListener("drop",function(e){e.preventDefault()});
+idb().then(function(db){DB=db;return dbGet("state")}).then(function(st){S=st||draft();render();statusEl.textContent=st?"Loaded your saved work":"Starting draft"},
+ function(e){S=draft();render();statusEl.textContent="Browser storage unavailable: use Save backup";});
+})();
+</script></body></html>
